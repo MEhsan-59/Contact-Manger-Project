@@ -25,6 +25,7 @@ class ContactRepository:
             cursor = conn.cursor()
             cursor.execute("INSERT INTO Contact(Contact_name, Contact_no, Category, Favorite, DateTime) VALUES (?,?,?,?,?)", (contact_name, contact_no, category, favorite, datetime.now().strftime("%d.%m.%Y %H:%M")))
 
+
     def get_all_contacts(self):
         with sqlite3.connect(f"{self.active_user}.db") as conn:
             cursor = conn.cursor()
@@ -32,3 +33,17 @@ class ContactRepository:
             row = cursor.fetchall()
             if row:
                 return row
+    
+    def get_contacts_by_name(self, key):
+        with sqlite3.connect(f"{self.active_user}.db") as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM Contact WHERE Contact_name LIKE ?", ('%'+key+'%', ))
+            row = cursor.fetchall()
+            return row
+            
+    def delete_contact(self, index):
+        with sqlite3.connect(f"{self.active_user}.db") as conn:
+            cursor = conn.cursor()
+            cursor.execute("PRAGMA FOREIGN_KEYS = ON")
+            cursor.execute("DELETE FROM Contact WHERE Id=?", (index, ))
+       
